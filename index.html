@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhokana Mine, Kitwe, c.1960–62</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sober, archival, a working reconstruction for a historian
+   IDEA: a surveyor's model table - the 1961 sheet laid under a built model
+   PICTURE: the full-screen rotatable model; panels sit over it like labels on glass
+   COLOUR and TYPE: laterite ground, smoke grey, copper accent #b5602f; Archivo + Archivo Narrow
+   LAYOUT: model fills the screen; title top-left, controls right, feature card bottom-left; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e9e4da,#16130f);--panel:light-dark(rgba(248,245,238,.94),rgba(28,24,20,.92));--ink:light-dark(#231d16,#efe7da);--mute:light-dark(#6b5f50,#b3a693);--cu:#b5602f;--line:light-dark(rgba(35,29,22,.14),rgba(239,231,218,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
+#view{position:fixed;inset:0}#view canvas{display:block;width:100%;height:100%}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);backdrop-filter:blur(6px)}
+#title{top:14px;left:14px;max-width:360px;padding:14px 16px}
+h1{font:600 26px/1.08 'Archivo Narrow',Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+#title p{margin:0;color:var(--mute);font-size:13.5px}
+#ctrl{top:14px;right:14px;width:270px;padding:12px 14px;max-height:calc(100% - 28px);overflow:auto}
+#ctrl h2,#card h2,#src h2{font:600 13px/1.3 Archivo,sans-serif;margin:12px 0 6px;color:var(--mute)}
+#ctrl h2:first-child{margin-top:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+button{font:500 13.5px Archivo,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:38px;cursor:pointer}
+button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cu);outline-offset:2px}
+label.t{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--cu)}
+input[type=range]{width:100%;accent-color:var(--cu)}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#card{left:14px;bottom:14px;width:380px;padding:14px 16px;display:none}
+#card h3{font:600 20px/1.15 'Archivo Narrow',sans-serif;margin:0 0 4px}
+#card .conf{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;color:#fff;margin-bottom:6px}
+#card p{margin:4px 0;font-size:14px}
+#card .x{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 10px}
+.c-high{background:#3f7a4a}.c-medium{background:#b07a1f}.c-low{background:#a8442c}
+#key{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:6px}
+#key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--k)}
+#labels{position:fixed;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-100%);font:600 12.5px 'Archivo Narrow',sans-serif;color:#fff;background:rgba(30,24,18,.72);padding:2px 7px;border-radius:4px;white-space:nowrap}
+#north{position:fixed;bottom:16px;right:16px;width:52px;height:52px}
+#src{right:14px;bottom:80px;width:360px;max-height:60%;overflow:auto;padding:12px 16px;display:none}
+#src ul{margin:0;padding-left:18px;font-size:13px}#src li{margin:3px 0}
+#src a{color:var(--cu)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:600 16px Archivo,sans-serif;color:var(--mute);pointer-events:none}
+@media(max-width:700px){#title{right:14px;max-width:none;padding:10px 12px}h1{font-size:21px}#title p{display:none}
+ #ctrl{top:auto;bottom:14px;right:14px;left:14px;width:auto;max-height:42%}#card{left:14px;right:14px;width:auto;bottom:auto;top:76px}
+ #north{top:84px;right:16px;bottom:auto}#src{left:14px;right:14px;width:auto;top:76px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="labels"></div>
+<div id="load">Loading model… <span id="prog"></span></div>
+<div id="title" class="panel">
+ <h1>Rhokana Mine, Kitwe, c.1960–62</h1>
+ <p>A reconstruction of Rhokana Mine in the early 1960s. Drag to rotate, scroll or pinch to zoom, right-drag to pan. Click a structure to see its sources.</p>
+</div>
+<div id="ctrl" class="panel">
+ <h2>Views</h2>
+ <div class="views" id="views"></div>
+ <h2>Ground</h2>
+ <label for="mapop" style="font-size:13.5px">1961 survey map overlay</label>
+ <input id="mapop" type="range" min="0" max="100" value="0">
+ <h2>Layers</h2>
+ <label class="t"><input type="checkbox" id="lHouses" checked>Housing (indicative)</label>
+ <label class="t"><input type="checkbox" id="lTrees" checked>Trees</label>
+ <label class="t"><input type="checkbox" id="lSmoke" checked>Smoke</label>
+ <label class="t"><input type="checkbox" id="lLabels" checked>Labels</label>
+ <label class="t"><input type="checkbox" id="lConf">Colour by confidence</label>
+ <div id="key"><span style="--k:#3f7a4a">Documented (survives)</span><span style="--k:#b07a1f">Partly estimated</span><span style="--k:#a8442c">Mostly estimated</span></div>
+ <h2>About</h2>
+ <div class="seg"><button id="srcBtn" aria-pressed="false">Sources</button></div>
+</div>
+<div id="card" class="panel" role="dialog" aria-live="polite">
+ <button class="x" id="cardX" aria-label="Close">✕</button>
+ <h3 id="cName"></h3><span id="cConf" class="conf"></span>
+ <p id="cNote"></p><p id="cSrc" style="color:var(--mute);font-size:13px"></p>
+</div>
+<div id="src" class="panel">
+ <h2>Map</h2>
+ <ul>
+  <li>Kitwe street map, 1:20,000, Federal Department of Trigonometrical and Topographical Surveys, c.1961</li>
+ </ul>
+ <h2>Photographs</h2>
+ <ul>
+  <li>Nkana smelter, <i>Rhokana Review</i>, October 1951</li>
+  <li>Central Shaft with dust collecting plant, 1952</li>
+  <li>Smelter plant seen from Central Shaft, 1954</li>
+  <li>Looking west from the cobalt plant (smelter left, acid plant right), 1954</li>
+  <li>Aerial view of South Ore Body Shaft, <i>Rhokana Review</i>, February 1955</li>
+  <li>Aerial view of Rhokana, Commonwealth Mining Congress, 1960</li>
+  <li>General view of Rhokana Treatment Division, c.1962</li>
+  <li>South Ore Body Shaft, Kitwe-Nkana (colour, undated)</li>
+  <li>View of the smelter stack from 1 km east, Duncan Money, 2026</li>
+ </ul>
+ <h2>Other sources</h2>
+ <ul>
+  <li>J. P. Raisin, "Trackless draw-point loading at Nchanga Consolidated Copper Mines Limited, Rokana Division", <i>Journal of the South African Institute of Mining and Metallurgy</i> 74 (August 1973), Fig. 1: position of Central Shaft</li>
+  <li>Modern satellite imagery (Google Maps; Airbus, Maxar Technologies, 2026): positions of surviving structures</li>
+ </ul>
+ <h2>Licence</h2>
+ <p style="font-size:13px;margin:0">Reconstruction by Duncan Money, 2026, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: free to reuse and adapt with credit. The historical photographs keep their own terms; the 1961 survey map is out of copyright.</p>
+</div>
+<svg id="north" viewBox="-26 -26 52 52" aria-label="North arrow"><circle r="24" fill="rgba(30,24,18,.7)"/><g id="nArrow"><path d="M0-18 6 4 0 0-6 4Z" fill="#b5602f"/><text y="16" text-anchor="middle" font-size="10" fill="#fff" font-family="Archivo">N</text></g></svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CONF={high:'Documented: survives, footprint confirmed',medium:'Partly estimated',low:'Mostly estimated'};
+const prog=$('prog');
+async function getBlob(url){const r=await fetch(url);if(!r.ok)throw new Error(url);const len=+r.headers.get('Content-Length')||0;const rd=r.body.getReader();let got=0,parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;prog.textContent=(got/1e6).toFixed(1)+' MB'}return new Blob(parts)}
+async function tex(url){const b=await getBlob(url);const u=URL.createObjectURL(b);return new Promise(res=>new THREE.TextureLoader().load(u,t=>{t.anisotropy=8;t.encoding=THREE.sRGBEncoding;res(t)}))}
+
+async function main(){
+ const [S,landT,mapT]=await Promise.all([getBlob('scene.json').then(b=>b.text()).then(JSON.parse),tex('ground_land.jpg'),tex('ground_map.jpg')]);
+ $('load').remove();
+ const view=$('view');
+ const renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ view.appendChild(renderer.domElement);
+ const scene=new THREE.Scene();
+ const sky=new THREE.Color(0xc9cdc8);scene.background=sky;scene.fog=new THREE.Fog(sky,3500,9000);
+ const cam=new THREE.PerspectiveCamera(40,1,5,20000);
+ const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ ctl.enableDamping=true;ctl.maxPolarAngle=1.48;ctl.minDistance=40;ctl.maxDistance=7000;ctl.screenSpacePanning=false;
+ scene.add(new THREE.HemisphereLight(0xf3efe6,0x6b5d45,0.75));
+ const sun=new THREE.DirectionalLight(0xfff3df,0.95);sun.position.set(-900,1400,700);sun.castShadow=true;
+ Object.assign(sun.shadow.camera,{left:-2000,right:2000,top:2000,bottom:-2000,near:100,far:4500});sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0008;sun.shadow.camera.updateProjectionMatrix();
+ scene.add(sun,sun.target);
+
+ // ground
+ const W=S.W,H=S.H;
+ const gGeo=new THREE.PlaneGeometry(W,H);gGeo.rotateX(-Math.PI/2);
+ const ground=new THREE.Mesh(gGeo,new THREE.MeshLambertMaterial({map:landT}));ground.receiveShadow=true;scene.add(ground);
+ const mapMat=new THREE.MeshBasicMaterial({map:mapT,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+ const mapMesh=new THREE.Mesh(gGeo,mapMat);mapMesh.renderOrder=1;mapMesh.visible=false;scene.add(mapMesh);
+ const outer=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x9a9470}));outer.position.y=-0.5;scene.add(outer);
+
+ const pickables=[];const confMats=new Map();
+ const C={iron:0x8d8a84,iron2:0x77746f,dark:0x4a4642,brick:0x6e5446,cream:0xd9d0bd,roofR:0x8c4a32,roofG:0x5d5d5a,conc:0xb9b4aa,slag:0x2e2a27,slime:0xd6d1c2};
+ const confCol={high:0x3f7a4a,medium:0xb07a1f,low:0xa8442c};
+ function mat(c){return new THREE.MeshLambertMaterial({color:c})}
+ function reg(obj,info){obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.info=info;pickables.push(o);if(!o.userData.base)o.userData.base=o.material}});}
+
+ // buildings from map
+ const indCol=n=>/Smelter|Flue/.test(n)?C.dark:/Refinery|Cobalt|Concentrator|Power|acid|Plant|Slag/.test(n)?C.iron:C.cream;
+ for(const b of S.buildings){
+  const sh=new THREE.Shape(b.poly.map(([x,z])=>new THREE.Vector2(x,-z)));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});g.rotateX(-Math.PI/2);
+  const wall=indCol(b.name);const twp=wall===C.cream;
+  const m=new THREE.Mesh(g,[mat(twp?C.roofG:C.iron2),mat(wall)]);
+  reg(m,{name:b.name,conf:b.conf,note:b.note,src:'1961 survey map'+(b.pitch&&!twp?'; 1951–c.1962 photographs':'')});scene.add(m);
+ }
+ // housing (instanced)
+ const houseGroup=new THREE.Group();scene.add(houseGroup);
+ function houses(kind,wx,wz,hh,roofH,wallC,roofC){
+  const list=S.houses.filter(h=>h[3]===kind);
+  const body=new THREE.BoxGeometry(wx,hh,wz);body.translate(0,hh/2,0);
+  const roof=new THREE.ConeGeometry(Math.SQRT1_2,1,4,1);roof.rotateY(Math.PI/4);roof.scale(wx*1.15,roofH,wz*1.15);roof.translate(0,hh+roofH/2,0);
+  const m1=new THREE.InstancedMesh(body,mat(wallC),list.length),m2=new THREE.InstancedMesh(roof,mat(roofC),list.length);
+  const o=new THREE.Object3D();
+  list.forEach((h,i)=>{o.position.set(h[0],0,h[1]);o.rotation.set(0,h[2],0);o.updateMatrix();m1.setMatrixAt(i,o.matrix);m2.setMatrixAt(i,o.matrix)});
+  for(const m of [m1,m2]){m.castShadow=m.receiveShadow=true;houseGroup.add(m)}
+  return [m1,m2];
+ }
+ const hInfo={nk:{name:'Nkana mine township (indicative housing)',conf:'low',note:'Street blocks from the 1961 map. Houses are generated on a regular plot grid to show the low-density bungalows among trees visible in the foreground of the c.1962 aerial; they are not individually surveyed.',src:'1961 survey map; General view of Rhokana Treatment division, c.1962'},
+  wu:{name:'Wusikili mine township (indicative housing)',conf:'low',note:'Street blocks from the 1961 map. Rows of small, white-walled, red-roofed houses follow the pattern in the colour photograph of South Ore Body Shaft; individual houses are not surveyed.',src:'1961 survey map; South Ore Body Shaft, Kitwe-Nkana (colour)'}};
+ houses(0,12,9,3.6,3.2,C.cream,C.roofG).forEach(m=>{m.userData.info=hInfo.nk;pickables.push(m)});
+ houses(1,6.5,4.5,2.8,1.8,0xe8e2d6,C.roofR).forEach(m=>{m.userData.info=hInfo.wu;pickables.push(m)});
+ // trees
+ const treeGeo=new THREE.SphereGeometry(1,7,5);treeGeo.scale(5.5,3.2,5.5);treeGeo.translate(0,6,0);
+ const trunk=new THREE.CylinderGeometry(.35,.45,4,5);trunk.translate(0,2,0);
+ const tm=new THREE.InstancedMesh(treeGeo,mat(0x4f5a34),S.trees.length),tt=new THREE.InstancedMesh(trunk,mat(0x4a3b2c),S.trees.length);
+ {const o=new THREE.Object3D(),col=new THREE.Color();S.trees.forEach((t,i)=>{o.position.set(t[0],0,t[1]);o.scale.setScalar(t[2]);o.rotation.y=i;o.updateMatrix();tm.setMatrixAt(i,o.matrix);tt.setMatrixAt(i,o.matrix);col.setHSL(.2+((i*37)%10)/120,.25,.24+((i*13)%10)/90);tm.setColorAt(i,col)})}
+ tm.castShadow=true;tm.receiveShadow=true;const treeGroup=new THREE.Group();treeGroup.add(tm,tt);scene.add(treeGroup);
+
+ // landmarks
+ const L=S.land,v3=(p,y=0)=>new THREE.Vector3(p[0],y,p[1]);
+ const smokeSrc=[];
+ function stack(p,h,rb,rt,info){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),mat(C.brick));m.position.y=h/2;g.add(m);
+  const lip=new THREE.Mesh(new THREE.CylinderGeometry(rt*1.12,rt*1.12,1.5,20),mat(C.dark));lip.position.y=h-.7;g.add(lip);
+  g.position.copy(v3(p));reg(g,info);scene.add(g);smokeSrc.push({p:v3(p,h),r:rt});return g}
+ stack(L.mainStack.p,105,5,3.2,{name:'Main smelter stack',conf:'medium',note:'The dominant stack in the 1951, 1954, 1960 and c.1962 photographs. It still stands; position from modern satellite imagery. Height about 105 m (likely range 90–120 m) and top diameter about 6 m, measured from a 2026 ground photograph taken 1.0 km to the east, assuming a standard phone lens; no published figure found.',src:'Nkana smelter, Oct 1951; Smelter plant seen from Central Shaft, 1954; Aerial view, 1960; General view, c.1962'});
+ L.thinStacks.forEach((p,i)=>stack(p,62,2.4,1.8,{name:'Converter stack',conf:'low',note:'A row of three slender stacks appears beside the main stack in the 1960 and c.1962 aerials. Positions along the smelter are schematic; height estimated.',src:'Aerial view of Rhokana, 1960; General view, c.1962'}));
+ stack(L.acidStack.p,55,2.2,1.6,{name:'Acid plant stack',conf:'low',note:'A tall slender stack stands over the acid plant north of the smelter in the 1954 view west from the cobalt plant. Position tentative.',src:'Looking west from cobalt plant, 1954'});
+ {// cooling tower
+  const pts=[];for(let i=0;i<=16;i++){const t=i/16,y=t*60,r=t<.78?19+9*Math.pow((t-.78)/.78,2):19+2*((t-.78)/.22);pts.push(new THREE.Vector2(r,y))}
+  const ct=new THREE.Mesh(new THREE.LatheGeometry(pts,40),new THREE.MeshLambertMaterial({color:C.conc,side:THREE.DoubleSide}));ct.position.copy(v3(L.coolingTower.p));
+  reg(ct,{name:'Cooling tower (power station)',conf:'medium',note:'A hyperbolic cooling tower appears in the c.1962 aerial and the SOB colour photograph, and still stands. Position and top diameter (about 40 m) from modern satellite imagery; height (60 m) estimated. The 1961 map shows a circle near this spot. Construction date not established.',src:'General view, c.1962; South Ore Body Shaft (colour); 1961 survey map'});scene.add(ct)}
+ function lattice(a,b,t,m){const d=new THREE.Vector3().subVectors(b,a),len=d.length();const g=new THREE.BoxGeometry(t,len,t);const o=new THREE.Mesh(g,m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+ function headframe(p,h,base,top,dir,back,info){
+  const g=new THREE.Group(),m=mat(0x55524d),hw=base/2,tw=top/2;
+  const c=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  const leg=(i,y)=>{const k=1-y/h,w=tw+(hw-tw)*k;return new THREE.Vector3(c[i][0]*w,y,c[i][1]*w)};
+  for(let i=0;i<4;i++)g.add(lattice(leg(i,0),leg(i,h),.8,m));
+  for(let y=0;y<=h;y+=h/7)for(let i=0;i<4;i++){g.add(lattice(leg(i,y),leg((i+1)%4,y),.45,m));if(y+h/7<=h+.1)g.add(lattice(leg(i,y),leg((i+1)%4,y+h/7),.3,m))}
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(top+3,1.2,top+3),m);deck.position.y=h;g.add(deck);
+  for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.TorusGeometry(2.6,.25,6,24),m);w.position.set(s*1.4,h+3,0);w.rotation.y=Math.PI/2;g.add(w)}
+  if(back){for(const s of[-1,1])g.add(lattice(new THREE.Vector3(s*tw,h*.92,0),new THREE.Vector3(s*hw*1.2,0,h*.62),1,m))}
+  g.rotation.y=dir;g.position.copy(v3(p));reg(g,info);scene.add(g);return g}
+ headframe(L.centralShaft.p,40,10,6,0.3,false,{name:'Central Shaft headframe',conf:'medium',note:'Steel headframe whose form follows the 1952 photograph, where it rises behind the concentrator with the dust-collecting plant. Position from Fig. 1 of J. P. Raisin, "Trackless draw-point loading ... Rokana Division", JSAIMM, August 1973 (fitted to Mindola and SOB shafts), confirmed by a lattice headframe in modern satellite imagery about 85 m away. Height (40 m) estimated.',src:'Central shaft with dust collecting plant, 1952; Smelter plant seen from Central Shaft, 1954; Raisin, JSAIMM Aug 1973, Fig. 1; modern satellite imagery'});
+ {// SOB shaft head
+  const p=L.sobShaft.p,dir=2.19;
+  headframe(p,55,12,6,dir,true,{name:'South Ore Body (SOB) Shaft headframe',conf:'medium',note:'Steel headframe with inclined back-legs, after the February 1955 aerial (under construction) and the later colour photograph. The shaft is still in use: position and orientation (winder house to the north-east) from modern satellite imagery. Height (55 m) estimated from its shadow relative to the smelter stack.',src:'Aerial view of SOB, Rhokana Review, Feb 1955; South Ore Body Shaft, Kitwe-Nkana (colour)'});
+  const g=new THREE.Group(),f=new THREE.Vector3(Math.sin(dir),0,Math.cos(dir)),r=new THREE.Vector3(f.z,0,-f.x),o=v3(p);
+  const wh=new THREE.Mesh(new THREE.BoxGeometry(30,16,36),[mat(C.cream),mat(C.cream),mat(C.roofR),mat(C.roofR),mat(C.cream),mat(C.cream)]);wh.position.copy(o).addScaledVector(f,45).add(new THREE.Vector3(0,8,0));wh.rotation.y=dir;g.add(wh);
+  const bin=new THREE.Mesh(new THREE.CylinderGeometry(6,6,16,24),mat(0x6a6660));bin.position.copy(o).addScaledVector(r,13).add(new THREE.Vector3(0,8,0));g.add(bin);
+  for(const [a,b,w,d,h] of [[-30,-20,12,22,6],[-20,30,10,26,6],[25,-25,9,16,5]]){const s=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[mat(C.iron),mat(C.iron),mat(C.iron2),mat(C.iron2),mat(C.iron),mat(C.iron)]);s.position.copy(o).addScaledVector(f,a).addScaledVector(r,b).add(new THREE.Vector3(0,h/2,0));s.rotation.y=dir;g.add(s)}
+  reg(g,{name:'SOB Shaft winder house, ore bin and sheds',conf:'low',note:'Large red-roofed winder house (as in the colour photograph; position and size checked against modern imagery), cylindrical bin beside the headframe and corrugated-iron sheds as seen in the February 1955 aerial. Bin and sheds are estimated.',src:'Aerial view of SOB, Rhokana Review, Feb 1955'});scene.add(g)}
+ // slag dump ridges
+ const slagM=mat(C.slag);
+ for(const line of S.slag){const g=new THREE.Group();for(let i=0;i<line.length-1;i++){const a=v3(line[i]),b=v3(line[i+1]),d=b.clone().sub(a),len=d.length();
+   const geo=new THREE.CylinderGeometry(9,22,9,4,1);geo.rotateY(Math.PI/4);geo.scale(1,1,(len+10)/31);const m=new THREE.Mesh(geo,slagM);m.position.copy(a).addScaledVector(d,.5);m.position.y=4.5;m.rotation.y=Math.atan2(d.x,d.z);g.add(m)}
+  reg(g,{name:'Slag dump',conf:'medium',note:'Course of the slag dump from the hachured symbol and label on the 1961 map. Height (about 9 m) estimated.',src:'1961 survey map'});scene.add(g)}
+ {// Uchi slimes dam
+  const sh=new THREE.Shape(S.uchi.map(([x,z])=>new THREE.Vector2(x,-z)));const g=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false});g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,[mat(C.slime),mat(0xbfb8a4)]);reg(m,{name:'Uchi slimes dam',conf:'medium',note:'Outline traced from the two hachured embankment walls on the 1961 map: the north wall runs from the Youth Club towards Taylor Street, then turns north-east towards Prince Charles Infant School; the south wall runs above the railway. The west end is closed along Thirteenth Avenue (no wall is drawn there), and the dam continues east beyond the model edge. Height (5 m) is estimated.',src:'1961 survey map; slimes area visible in the 1951 smelter photograph'});scene.add(m)}
+
+ // smoke
+ const smokeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+ const smokeGroup=new THREE.Group();scene.add(smokeGroup);const puffs=[];
+ smokeSrc.forEach((s,k)=>{const n=k===0?42:22;for(let i=0;i<n;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:k===0?0x8f8a84:0xe4e1dc,transparent:true,depthWrite:false}));sp.userData={s,age:i/n,big:k===0};smokeGroup.add(sp);puffs.push(sp)}});
+ function smoke(dt){for(const p of puffs){const u=p.userData;u.age+=dt*(u.big?.06:.08);if(u.age>1)u.age-=1;const a=u.age,size=(u.big?14:7)+a*(u.big?120:60);
+  p.position.set(u.s.p.x+a*a*(u.big?520:280),u.s.p.y+a*(u.big?140:70),u.s.p.z+a*a*(u.big?220:120));p.scale.set(size,size,1);p.material.opacity=(1-a)*(u.big?.55:.4)*Math.min(1,a*8)}}
+
+ // labels
+ const LB=[['Smelter stack',L.mainStack.p,112],['Refinery',[-1749+2*620,-1924+2*795],25],['Cobalt plant',[-1749+2*655,-1924+2*900],22],['Concentrator',[-1749+2*540,-1924+2*930],30],['Central Shaft',L.centralShaft.p,48],['Power station',[-1749+2*590,-1924+2*1072],30],['SOB Shaft',L.sobShaft.p,56],['Nkana township',[-1749+2*640,-1924+2*400],20],['Wusikili',[-1749+2*1100,-1924+2*1450],12],['Uchi slimes dam',[-1749+2*1450,-1924+2*620],12],['Slag dump',[-1749+2*800,-1924+2*880],14],['West concentrator',[-1749+2*330,-1924+2*720],22],['Cooling tower',L.coolingTower.p,46]];
+ const lbl=$('labels');const lEls=LB.map(([t,p,h])=>{const d=document.createElement('div');d.className='lb';d.textContent=t;lbl.appendChild(d);return{d,v:v3(p,h)}});
+ const tmp=new THREE.Vector3();
+ function placeLabels(){if(!$('lLabels').checked){lbl.style.display='none';return}lbl.style.display='';const w=view.clientWidth,h=view.clientHeight;
+  for(const l of lEls){tmp.copy(l.v).project(cam);const on=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.d.style.display=on?'':'none';if(on){l.d.style.left=((tmp.x+1)/2*w)+'px';l.d.style.top=((1-tmp.y)/2*h-4)+'px'}}}
+
+ // views
+ const sm=v3(L.mainStack.p),sob=v3(L.sobShaft.p),wu=v3([-1749+2*1100,-1924+2*1450]),nk=v3([-1749+2*640,-1924+2*400]);
+ const VIEWS={'Overview':[new THREE.Vector3(-400,0,-100),new THREE.Vector3(1400,1900,2300)],
+  'Plant from NE (as c.1962 aerial)':[sm.clone(),sm.clone().add(new THREE.Vector3(620,420,-700))],
+  'Smelter close':[sm.clone(),sm.clone().add(new THREE.Vector3(-260,110,240))],
+  'SOB Shaft':[sob.clone(),sob.clone().add(new THREE.Vector3(170,95,-150))],
+  'Wusikili':[wu.clone(),wu.clone().add(new THREE.Vector3(-350,260,420))],
+  'Nkana township':[nk.clone(),nk.clone().add(new THREE.Vector3(250,230,-420))]};
+ let anim=null;
+ function go(k){const[t,p]=VIEWS[k];anim={t0:performance.now(),ft:ctl.target.clone(),fp:cam.position.clone(),t,p};document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===k))}
+ $('views').innerHTML=Object.keys(VIEWS).map(k=>`<button aria-pressed="false">${k}</button>`).join('');
+ $('views').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')go(e.target.textContent)});
+ ctl.target.copy(VIEWS.Overview[0]);cam.position.copy(VIEWS.Overview[1]);
+
+ // controls
+ $('mapop').addEventListener('input',e=>{const v=e.target.value/100;mapMat.opacity=v;mapMesh.visible=v>0});
+ $('lHouses').addEventListener('change',e=>houseGroup.visible=e.target.checked);
+ $('lTrees').addEventListener('change',e=>treeGroup.visible=e.target.checked);
+ $('lSmoke').addEventListener('change',e=>smokeGroup.visible=e.target.checked);
+ $('lConf').addEventListener('change',e=>{const on=e.target.checked;for(const o of pickables){if(o.isInstancedMesh)continue;const c=o.userData.info.conf;if(!confMats.has(c))confMats.set(c,mat(confCol[c]));o.material=on?confMats.get(c):o.userData.base}});
+ $('srcBtn').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('src').style.display=on?'block':'none'});
+ $('cardX').addEventListener('click',()=>$('card').style.display='none');
+
+ // picking
+ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+ renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();
+  mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const hit=ray.intersectObjects(pickables.filter(o=>o.visible&&(!o.parent||o.parent.visible)),false)[0];
+  if(!hit){$('card').style.display='none';return}const i=hit.object.userData.info;
+  $('cName').textContent=i.name;const c=$('cConf');c.textContent=CONF[i.conf];c.className='conf c-'+i.conf;$('cNote').textContent=i.note;$('cSrc').textContent='Sources: '+i.src;$('card').style.display='block'});
+
+ function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ new ResizeObserver(resize).observe(view);resize();
+ const nA=$('nArrow');let last=performance.now();
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ renderer.setAnimationLoop(now=>{const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(anim){let k=Math.min(1,(now-anim.t0)/(reduce?1:1400));k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ctl.target.lerpVectors(anim.ft,anim.t,k);cam.position.lerpVectors(anim.fp,anim.p,k);if(k>=1)anim=null}
+  ctl.update();if(smokeGroup.visible)smoke(reduce?0:dt);
+  const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);nA.setAttribute('transform',`rotate(${az*180/Math.PI})`);
+  renderer.render(scene,cam);placeLabels()});
+}
+main().catch(err=>{$('load').textContent='The model could not load: '+err.message});
+}
+</script>
+</body>
+</html>
